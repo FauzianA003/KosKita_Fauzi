@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KosKita - Manajemen Kos Modern (Cloud Firestore)</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --grad-start: #c0392b;
+            --grad-end: #8e44ad;
+            --dark-text: #2c3e50;
+            --cartoon-border: #34495e;
+        }
+        
+        body { 
+            background-color: #fcedee; 
+            font-family: 'Fredoka', sans-serif;
+            color: var(--dark-text);
+        }
+
+        /* Navbar Gaya Kartun Pop-Art */
+        .navbar-custom {
+            background: linear-gradient(135deg, var(--grad-start), var(--grad-end));
+            border-bottom: 4px solid var(--cartoon-border);
+            padding: 15px 0;
+            box-shadow: 0 6px 0 rgba(0,0,0,0.1);
+        }
+        .navbar-brand {
+            font-weight: 700;
+            color: #ffffff !important;
+            text-shadow: 2px 2px 0px var(--cartoon-border);
+            font-size: 1.8rem !important;
+        }
+
+        /* Tab Navigation Bulat & Tebal */
+        .nav-pills .nav-link {
+            color: #7f8c8d;
+            font-weight: 600;
+            padding: 12px 24px;
+            border-radius: 20px;
+            transition: all 0.2s ease;
+            background-color: #fff;
+            margin: 4px;
+            border: 3px solid var(--cartoon-border);
+            box-shadow: 0 4px 0 var(--cartoon-border);
+        }
+        .nav-pills .nav-link.active {
+            background: linear-gradient(135deg, var(--grad-start), var(--grad-end));
+            color: #fff;
+            box-shadow: 0 2px 0 var(--cartoon-border);
+            transform: translateY(2px);
+        }
+        .nav-pills .nav-link:hover:not(.active) {
+            background-color: #faf0f1;
+            color: var(--grad-start);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 var(--cartoon-border);
+        }
+
+        /* Card / Kotak Konten Kartun */
+        .card-custom {
+            border: 3px solid var(--cartoon-border);
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 8px 0 var(--cartoon-border);
+            overflow: hidden;
+            margin-bottom: 20px;
+            transition: transform 0.2s;
+        }
+        .card-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 0 var(--cartoon-border);
+        }
+        .card-header-gradient {
+            background: linear-gradient(135deg, var(--grad-start), var(--grad-end));
+            border-bottom: 3px solid var(--cartoon-border);
+            padding: 16px 24px;
+            font-weight: 700;
+            color: #ffffff;
+            text-shadow: 1px 1px 0px rgba(0,0,0,0.4);
+            font-size: 1.2rem;
+        }
+
+        /* Form Khas Komik/Kartun */
+        .form-label {
+            font-weight: 700;
+            color: var(--dark-text);
+        }
+        .form-control, .form-select {
+            border-radius: 14px;
+            border: 3px solid var(--cartoon-border);
+            padding: 12px;
+            font-weight: 600;
+            background-color: #fff;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: var(--grad-end);
+            box-shadow: 0 0 0 4px rgba(142, 68, 173, 0.2);
+            background-color: #fdfeff;
+        }
+
+        /* Tombol Tebal (Chunky Button) */
+        .btn-gradient {
+            background: linear-gradient(135deg, var(--grad-start), var(--grad-end));
+            border: 3px solid var(--cartoon-border);
+            color: #fff;
+            font-weight: 700;
+            border-radius: 16px;
+            padding: 12px 20px;
+            box-shadow: 0 5px 0 var(--cartoon-border);
+            transition: all 0.1s ease;
+            text-shadow: 1px 1px 0px rgba(0,0,0,0.3);
+        }
+        .btn-gradient:hover {
+            color: #fff;
+            transform: translateY(2px);
+            box-shadow: 0 3px 0 var(--cartoon-border);
+        }
+        .btn-gradient:active {
+            transform: translateY(5px);
+            box-shadow: 0 0px 0 var(--cartoon-border);
+        }
+
+        /* Table Styling */
+        .table-custom {
+            border: 3px solid var(--cartoon-border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .table-custom th {
+            background-color: #f1f2f6;
+            color: var(--dark-text);
+            font-weight: 700;
+            padding: 14px;
+            border-bottom: 3px solid var(--cartoon-border);
+        }
+        .table-custom td {
+            padding: 16px 14px;
+            vertical-align: middle;
+            border-bottom: 2px solid #ecf0f1;
+            font-weight: 600;
+        }
+        
+        /* Badges */
+        .badge-id {
+            background-color: #efe8f3;
+            color: var(--grad-end);
+            font-family: monospace;
+            font-weight: 700;
+            padding: 4px 10px;
+            border: 2px solid var(--cartoon-border);
+            border-radius: 8px;
+        }
+        .badge-cartoon {
+            border: 2px solid var(--cartoon-border) !important;
+            box-shadow: 2px 2px 0 var(--cartoon-border);
+            font-weight: 700 !important;
+        }
+
+        /* Blok Properti */
+        .property-block {
+            border: 3px solid var(--cartoon-border);
+            background: #fffdf9;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 6px 0 var(--cartoon-border);
+        }
+        .room-box {
+            border: 3px solid var(--cartoon-border) !important;
+            border-radius: 14px !important;
+            box-shadow: 3px 3px 0 var(--cartoon-border);
+            background-color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-light navbar-custom mb-5">
+        <div class="container d-flex justify-content-between align-items-center">
+            <span class="navbar-brand mb-0 h1">🏠 KosKita Dashboard</span>
+            <span class="badge bg-white text-dark py-2 px-3 rounded-pill badge-cartoon">Cloud Firestore Live</span>
+        </div>
+    </nav>
+
+    <div class="container mb-5">
+        <ul class="nav nav-pills nav-justified mb-5 p-2 bg-white rounded-4 border border-3 border-dark shadow-sm" id="mainTab" role="tablist" style="--cartoon-border: #34495e;">
+            <li class="nav-item"><button class="nav-link active" id="owners-tab" data-bs-toggle="tab" data-bs-target="#owners-pane" type="button">👤 Owners</button></li>
+            <li class="nav-item"><button class="nav-link" id="properties-tab" data-bs-toggle="tab" data-bs-target="#properties-pane" type="button">🏢 Properti & Kamar</button></li>
+            <li class="nav-item"><button class="nav-link" id="tenants-tab" data-bs-toggle="tab" data-bs-target="#tenants-pane" type="button">👥 Tenants</button></li>
+            <li class="nav-item"><button class="nav-link" id="payments-tab" data-bs-toggle="tab" data-bs-target="#payments-pane" type="button">💰 Payments</button></li>
+            <li class="nav-item"><button class="nav-link" id="maintenance-tab" data-bs-toggle="tab" data-bs-target="#maintenance-pane" type="button">🔧 Maintenance</button></li>
+        </ul>
+
+        <div class="tab-content" id="mainTabContent">
+            
+            <div class="tab-pane fade show active" id="owners-pane" role="tabpanel">
+                <div class="row g-4">
+                    <div class="col-lg-4">
+                        <div class="card card-custom">
+                            <div class="card-header-gradient">📝 Tambah Owner Baru</div>
+                            <div class="card-body p-4">
+                                <form id="ownerForm">
+                                    <div class="mb-3"><label class="form-label">Nama Pemilik</label><input type="text" id="ownerName" class="form-control" placeholder="Pak Hasan" required></div>
+                                    <div class="mb-3"><label class="form-label">No. WhatsApp/Telepon</label><input type="text" id="ownerPhone" class="form-control" placeholder="08123456..." required></div>
+                                    <div class="mb-3"><label class="form-label">Alamat Email</label><input type="email" id="ownerEmail" class="form-control" placeholder="hasan@mail.com" required></div>
+                                    <button type="submit" class="btn btn-gradient w-100 mt-2">Simpan Owner</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-8">
+                        <div class="card card-custom">
+                            <div class="card-header-gradient">📋 Daftar Data Owner</div>
+                            <div class="p-3">
+                                <div class="table-responsive"><table class="table table-custom align-middle"><thead><tr><th>Nama / ID</th><th>No. Telepon</th><th>Email</th></tr></thead><tbody id="ownersTable"></tbody></table></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="properties-pane" role="tabpanel">
+                <div class="row g-4">
+                    <div class="col-lg-4">
+                        <div class="card card-custom mb-4">
+                            <div class="card-header-gradient">🏢 Tambah Bangunan Properti</div>
+                            <div class="card-body p-4">
+                                <form id="propertyForm">
+                                    <div class="mb-3"><label class="form-label">Pilih Owner</label><select id="propOwnerSelect" class="form-select" required><option value="">-- Pilih Owner --</option></select></div>
+                                    <div class="mb-3"><label class="form-label">Nama Kos</label><input type="text" id="propName" class="form-control" placeholder="Kos Putra Mandiri" required></div>
+                                    <div class="mb-3"><label class="form-label">Alamat Lengkap</label><input type="text" id="propAddress" class="form-control" placeholder="Jl. Gatot Subroto No. 12" required></div>
+                                    <div class="mb-3"><label class="form-label">Fasilitas (Gunakan koma)</label><input type="text" id="propFacilities" class="form-control" placeholder="WiFi, Laundry, Parkir"></div>
+                                    <button type="submit" class="btn btn-gradient w-100 mt-2">Tambah Properti</button>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="card card-custom">
+                            <div class="card-header-gradient">🚪 Tambah Kamar</div>
+                            <div class="card-body p-4">
+                                <form id="roomForm">
+                                    <div class="mb-3"><label class="form-label">Pilih Properti Kos</label><select id="roomPropSelect" class="form-select" required><option value="">-- Pilih Properti --</option></select></div>
+                                    <div class="mb-3"><label class="form-label">Nomor Kamar</label><input type="text" id="roomNumber" class="form-control" placeholder="A-01" required></div>
+                                    <div class="mb-3"><label class="form-label">Tipe Kamar</label><select id="roomType" class="form-select"><option value="Standard">Standard</option><option value="Premium">Premium</option></select></div>
+                                    <div class="mb-3"><label class="form-label">Harga Sewa / Bulan (Rp)</label><input type="number" id="roomPrice" class="form-control" value="800000" required></div>
+                                    <div class="mb-3"><label class="form-label">Status Kamar</label><select id="roomStatus" class="form-select"><option value="available">Available</option><option value="occupied">Occupied</option><option value="maintenance">Maintenance</option></select></div>
+                                    <button type="submit" class="btn btn-gradient w-100 mt-2">Tambah Kamar</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-8">
+                        <div class="card card-custom p-4">
+                            <h4 class="mb-4 fw-bold text-center">Struktur Data Properti & Kamar</h4>
+                            <div id="propertiesContainer"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="tenants-pane" role="tabpanel">
+                <div class="row g-4">
+                    <div class="col-lg-4">
+                        <div class="card card-custom">
+                            <div class="card-header-gradient">👤 Formulir Masuk Tenant</div>
+                            <div class="card-body p-4">
+                                <form id="tenantForm">
+                                    <div class="mb-3"><label class="form-label">Nama Lengkap</label><input type="text" id="tenantName" class="form-control" placeholder="Siti Rahayu" required></div>
+                                    <div class="mb-3"><label class="form-label">No. Telepon Aktif</label><input type="text" id="tenantPhone" class="form-control" required></div>
+                                    <div class="mb-3"><label class="form-label">Nomor KTP</label><input type="text" id="tenantKtp" class="form-control" required></div>
+                                    <div class="mb-3"><label class="form-label">ID Properti Kos</label><input type="text" id="tenantPropId" class="form-control" placeholder="Tempel ID Properti" required></div>
+                                    <div class="mb-3"><label class="form-label">ID Kamar</label><input type="text" id="tenantRoomId" class="form-control" placeholder="Tempel ID Kamar" required></div>
+                                    <div class="mb-3"><label class="form-label">Tanggal Mulai Masuk</label><input type="date" id="tenantStartDate" class="form-control" required></div>
+                                    <div class="mb-3"><label class="form-label">Tanggal Selesai (Opsional)</label><input type="date" id="tenantEndDate" class="form-control"></div>
+                                    <button type="submit" class="btn btn-gradient w-100 mt-2">Daftarkan Penghuni</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-8">
+                        <div class="card card-custom">
+                            <div class="card-header-gradient">📋 List Penghuni Kos (Tenants)</div>
+                            <div class="p-3">
+                                <div class="table-responsive"><table class="table table-custom align-middle"><thead><tr><th>Penyewa / ID</th><th>Kontak & KTP</th><th>Lokasi Kamar</th><th>Masa Sewa</th></tr></thead><tbody id="tenantsTable"></tbody></table></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="payments-pane" role="tabpanel">
+                <div class="row g-4">
+                    <div class="col-lg-4">
+                        <div class="card card-custom">
+                            <div class="card-header-gradient">💰 Input Pembayaran Sewa</div>
+                            <div class="card-body p-4">
+                                <form id="paymentForm">
+                                    <div class="mb-3"><label class="form-label">ID Tenant (Penyewa)</label><input type="text" id="payTenantId" class="form-control" required></div>
+                                    <div class="mb-3"><label class="form-label">ID Properti</label><input type="text" id="payPropId" class="form-control" required></div>
+                                    <div class="mb-3"><label class="form-label">Bulan Tagihan</label><input type="month" id="payMonth" class="form-control" required></div>
+                                    <div class="mb-3"><label class="form-label">Jumlah Pembayaran (Rp)</label><input type="number" id="payAmount" class="form-control" value="800000" required></div>
+                                    <div class="mb-3"><label class="form-label">Status Pembayaran</label><select id="payStatus" class="form-select"><option value="unpaid">Unpaid</option><option value="paid">Paid</option><option value="late">Late</option></select></div>
+                                    <button type="submit" class="btn btn-gradient w-100 mt-2">Catat Pembayaran</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-8">
+                        <div class="card card-custom">
+                            <div class="card-header-gradient">📋 Histori Transaksi Masuk</div>
+                            <div class="p-3">
+                                <div class="table-responsive"><table class="table table-custom align-middle"><thead><tr><th>ID Penyewa</th><th>Bulan</th><th>Nominal</th><th>Status</th><th>Tanggal Setor</th></tr></thead><tbody id="paymentsTable"></tbody></table></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="maintenance-pane" role="tabpanel">
+                <div class="row g-4">
+                    <div class="col-lg-4">
+                        <div class="card card-custom">
+                            <div class="card-header-gradient">🔧 Laporan Kerusakan Komplain</div>
+                            <div class="card-body p-4">
+                                <form id="maintenanceForm">
+                                    <div class="mb-3"><label class="form-label">ID Tenant</label><input type="text" id="maintTenantId" class="form-control" required></div>
+                                    <div class="mb-3"><label class="form-label">ID Properti</label><input type="text" id="maintPropId" class="form-control" required></div>
+                                    <div class="mb-3"><label class="form-label">ID Kamar</label><input type="text" id="maintRoomId" class="form-control" required></div>
+                                    <div class="mb-3"><label class="form-label">Deskripsi Kendala</label><textarea id="maintDesc" class="form-control" rows="2" placeholder="Contoh: AC bocor di kamar A-01" required></textarea></div>
+                                    <div class="mb-3"><label class="form-label">Prioritas Perbaikan</label><select id="maintPriority" class="form-select"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></div>
+                                    <button type="submit" class="btn btn-gradient w-100 mt-2">Kirim Laporan</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-8">
+                        <div class="card card-custom">
+                            <div class="card-header-gradient">📋 Daftar Maintenance Kerja</div>
+                            <div class="p-3">
+                                <div class="table-responsive"><table class="table table-custom align-middle"><thead><tr><th>ID Kamar</th><th>Deskripsi Keluhan</th><th>Prioritas</th><th>Status</th><th>Waktu Masuk</th></tr></thead><tbody id="maintenanceTable"></tbody></table></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, onSnapshot, Timestamp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
+
+        // Akun Firebase Proyek Baru Anda (koskita-fauzi)
+        const firebaseConfig = {
+            apiKey: "AIzaSyCVENF77FmhWpDzJhZNBruEzdaWpMPdOmk",
+            authDomain: "koskita-fauzi.firebaseapp.com",
+            projectId: "koskita-fauzi",
+            storageBucket: "koskita-fauzi.firebasestorage.app",
+            messagingSenderId: "1091609849352",
+            appId: "1:1091609849352:web:03f13aacedd88708c22bbd"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // --- LIVE DATA SINKRONISASI FIRESTORE ---
+
+        // Sinkronisasi Data Owners
+        onSnapshot(collection(db, "owners"), (snapshot) => {
+            const table = document.getElementById("ownersTable");
+            const selectProp = document.getElementById("propOwnerSelect");
+            table.innerHTML = "";
+            selectProp.innerHTML = '<option value="">-- Pilih Owner --</option>';
+            
+            snapshot.forEach((doc) => {
+                const id = doc.id;
+                const data = doc.data();
+                table.innerHTML += `<tr><td><strong>${data.name}</strong><br><span class="badge-id">ID: ${id}</span></td><td>${data.phone}</td><td>${data.email}</td></tr>`;
+                selectProp.innerHTML += `<option value="${id}">${data.name}</option>`;
+            });
+        });
+
+        // Sinkronisasi Data Properti & Sub-Koleksi Kamar
+        onSnapshot(collection(db, "properties"), (snapshot) => {
+            const container = document.getElementById("propertiesContainer");
+            const selectRoomProp = document.getElementById("roomPropSelect");
+            container.innerHTML = "";
+            selectRoomProp.innerHTML = '<option value="">-- Pilih Properti --</option>';
+
+            snapshot.forEach((doc) => {
+                const propId = doc.id;
+                const p = doc.data();
+                
+                selectRoomProp.innerHTML += `<option value="${propId}">${p.name}</option>`;
+                
+                let blockHtml = `
+                    <div class="property-block">
+                        <h4 class="fw-bold mb-1" style="color: var(--grad-start);">🏢 ${p.name}</h4>
+                        <div class="mb-2 text-secondary small">📍 ${p.address} | Owner Ref: <code>${p.ownerId}</code></div>
+                        <div class="mb-3"><span class="badge bg-light text-dark border border-2 border-dark">✨ Fasilitas: ${p.facilities ? p.facilities.join(', ') : '-'}</span></div>
+                        <div class="p-3 bg-white rounded-4 border border-2 border-dark">
+                            <h6 class="fw-bold mb-2 text-dark">Daftar Kamar (Rooms):</h6>
+                            <div class="row g-2" id="rooms-of-${propId}">
+                                <div class="col-12 text-muted small">Loading/Belum ada kamar...</div>
+                            </div>
+                        </div>
+                        <div class="mt-3 text-end"><span class="badge-id">ID Properti: ${propId}</span></div>
+                    </div>`;
+                container.innerHTML += blockHtml;
+
+                onSnapshot(collection(db, "properties", propId, "rooms"), (roomSnapshot) => {
+                    const roomContainer = document.getElementById(`rooms-of-${propId}`);
+                    if (!roomContainer) return;
+                    roomContainer.innerHTML = "";
+                    
+                    if (roomSnapshot.empty) {
+                        roomContainer.innerHTML = '<div class="col-12 text-warning small fw-bold">Kamar belum ditambahkan ke properti ini.</div>';
+                        return;
+                    }
+
+                    roomSnapshot.forEach((roomDoc) => {
+                        const r = roomDoc.data();
+                        const roomId = roomDoc.id;
+                        let colorBadge = r.status === 'available' ? 'bg-success' : (r.status === 'occupied' ? 'bg-danger' : 'bg-warning text-dark');
+                        roomContainer.innerHTML += `
+                            <div class="col-md-6">
+                                <div class="p-3 room-box d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <div class="fw-bold">No. ${r.roomNumber} (${r.type})</div>
+                                        <div class="text-muted small">Rp ${Number(r.price).toLocaleString()}</div>
+                                        <div class="text-muted" style="font-size:0.75rem;">ID Kamar: <code>${roomId}</code></div>
+                                    </div>
+                                    <span class="badge ${colorBadge} badge-cartoon">${r.status}</span>
+                                </div>
+                            </div>`;
+                    });
+                });
+            });
+        });
+
+        // Sinkronisasi Data Tenants
+        onSnapshot(collection(db, "tenants"), (snapshot) => {
+            const table = document.getElementById("tenantsTable");
+            table.innerHTML = "";
+            snapshot.forEach((doc) => {
+                const id = doc.id;
+                const data = doc.data();
+                table.innerHTML += `<tr><td><strong>${data.name}</strong><br><span class="badge-id">ID: ${id}</span></td><td>📞 ${data.phone}<br>🪪 KTP: ${data.ktpNumber}</td><td>Prop ID: <code>${data.propertyId}</code><br>Room ID: <code>${data.roomId}</code></td><td>📅 ${data.startDate} s/d <br> ${data.endDate || 'Aktif / Seterusnya'}</td></tr>`;
+            });
+        });
+
+        // Sinkronisasi Data Payments
+        onSnapshot(collection(db, "payments"), (snapshot) => {
+            const table = document.getElementById("paymentsTable");
+            table.innerHTML = "";
+            snapshot.forEach((doc) => {
+                const data = doc.data();
+                let colorB = data.status === 'paid' ? 'bg-success' : (data.status === 'late' ? 'bg-danger' : 'bg-warning text-dark');
+                let tglBayar = data.paidAt ? data.paidAt.toDate().toLocaleString('id-ID') : '-';
+                table.innerHTML += `<tr><td><code>${data.tenantId}</code></td><td>🗓️ ${data.month}</td><td class="fw-bold text-success">Rp ${Number(data.amount).toLocaleString()}</td><td><span class="badge ${colorB} badge-cartoon">${data.status}</span></td><td class="small text-muted">${tglBayar}</td></tr>`;
+            });
+        });
+
+        // Sinkronisasi Data Maintenance
+        onSnapshot(collection(db, "maintenanceRequests"), (snapshot) => {
+            const table = document.getElementById("maintenanceTable");
+            table.innerHTML = "";
+            snapshot.forEach((doc) => {
+                const data = doc.data();
+                let priorityB = data.priority === 'high' ? 'bg-danger' : (data.priority === 'medium' ? 'bg-warning text-dark' : 'bg-info text-dark');
+                let tglMasuk = data.createdAt ? data.createdAt.toDate().toLocaleString('id-ID') : '-';
+                table.innerHTML += `<tr><td><code>${data.roomId}</code></td><td>"${data.description}"</td><td><span class="badge ${priorityB} badge-cartoon">${data.priority}</span></td><td><span class="badge bg-light text-dark border badge-cartoon">${data.status}</span></td><td class="small text-muted">${tglMasuk}</td></tr>`;
+            });
+        });
+
+
+        // --- ACTION TRIGGER SIMPAN DATA KE FIRESTORE ---
+
+        // Submit Owner
+        document.getElementById("ownerForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            try {
+                await addDoc(collection(db, "owners"), {
+                    name: document.getElementById("ownerName").value,
+                    phone: document.getElementById("ownerPhone").value,
+                    email: document.getElementById("ownerEmail").value
+                });
+                alert("Owner Berhasil Disimpan!");
+                e.target.reset();
+            } catch(err) { alert(err.message); }
+        });
+
+        // Submit Properti
+        document.getElementById("propertyForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const ownerId = document.getElementById("propOwnerSelect").value;
+            const facilitiesArr = document.getElementById("propFacilities").value.split(",").map(f => f.trim());
+            try {
+                await addDoc(collection(db, "properties"), {
+                    ownerId: ownerId,
+                    name: document.getElementById("propName").value,
+                    address: document.getElementById("propAddress").value,
+                    facilities: facilitiesArr
+                });
+                alert("Properti Berhasil Ditambahkan!");
+                e.target.reset();
+            } catch(err) { alert(err.message); }
+        });
+
+        // Submit Kamar
+        document.getElementById("roomForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const propId = document.getElementById("roomPropSelect").value;
+            try {
+                await addDoc(collection(db, "properties", propId, "rooms"), {
+                    roomNumber: document.getElementById("roomNumber").value,
+                    type: document.getElementById("roomType").value,
+                    price: Number(document.getElementById("roomPrice").value),
+                    status: document.getElementById("roomStatus").value,
+                    currentTenantId: null
+                });
+                alert("Kamar Baru Berhasil Dimasukkan!");
+                e.target.reset();
+            } catch(err) { alert(err.message); }
+        });
+
+        // Submit Tenant
+        document.getElementById("tenantForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const endVal = document.getElementById("tenantEndDate").value;
+            try {
+                await addDoc(collection(db, "tenants"), {
+                    name: document.getElementById("tenantName").value,
+                    phone: document.getElementById("tenantPhone").value,
+                    ktpNumber: document.getElementById("tenantKtp").value,
+                    propertyId: document.getElementById("tenantPropId").value,
+                    roomId: document.getElementById("tenantRoomId").value,
+                    startDate: document.getElementById("tenantStartDate").value,
+                    endDate: endVal || null
+                });
+                alert("Penyewa Kos Berhasil Didaftarkan!");
+                e.target.reset();
+            } catch(err) { alert(err.message); }
+        });
+
+        // Submit Payment
+        document.getElementById("paymentForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const status = document.getElementById("payStatus").value;
+            try {
+                await addDoc(collection(db, "payments"), {
+                    tenantId: document.getElementById("payTenantId").value,
+                    propertyId: document.getElementById("payPropId").value,
+                    month: document.getElementById("payMonth").value,
+                    amount: Number(document.getElementById("payAmount").value),
+                    status: status,
+                    paidAt: status === "paid" ? Timestamp.now() : null
+                });
+                alert("Data Histori Pembayaran Berhasil Masuk!");
+                e.target.reset();
+            } catch(err) { alert(err.message); }
+        });
+
+        // Submit Maintenance
+        document.getElementById("maintenanceForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            try {
+                await addDoc(collection(db, "maintenanceRequests"), {
+                    tenantId: document.getElementById("maintTenantId").value,
+                    propertyId: document.getElementById("maintPropId").value,
+                    roomId: document.getElementById("maintRoomId").value,
+                    description: document.getElementById("maintDesc").value,
+                    priority: document.getElementById("maintPriority").value,
+                    status: "open",
+                    createdAt: Timestamp.now()
+                });
+                alert("Komplain Tiket Masuk!");
+                e.target.reset();
+            } catch(err) { alert(err.message); }
+        });
+    </script>
+</body>
+</html>
